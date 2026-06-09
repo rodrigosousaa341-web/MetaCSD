@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Registro de Vendas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --background: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        h2, h3 {
+            text-align: center;
+            margin-top: 0;
+            color: #0f172a;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-success:hover {
+            background-color: var(--success-hover);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Painel de Vendas */
+        .contador-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .card-contador {
+            background: #f1f5f9;
+            padding: 15px;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card-contador h4 {
+            margin: 0 0 10px 0;
+            color: #475569;
+        }
+
+        .numero-vendas {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+
+        .btn-add {
+            background-color: #e2e8f0;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .btn-add:hover {
+            background-color: #cbd5e1;
+        }
+
+        /* Relatório Comercial */
+        #relatorio-print {
+            background: white;
+            padding: 20px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .info-relatorio {
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-relatorio strong {
+            color: #334155;
+        }
+
+        .tabela-vendas {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .tabela-vendas th, .tabela-vendas td {
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .tabela-vendas th {
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="tela-login">
+            <h2>Abertura de Turno</h2>
+            <div class="form-group">
+                <label for="nome">Nome do Funcionário:</label>
+                <input type="text" id="nome" placeholder="Digite seu nome completo" required>
+            </div>
+            <div class="form-group">
+                <label for="turno">Turno:</label>
+                <select id="turno">
+                    <option value="Manhã">Manhã</option>
+                    <option value="Tarde">Tarde</option>
+                    <option value="Noite">Noite</option>
+                    <option value="Madrugada">Madrugada</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="hora-inicio">Horário de Entrada:</label>
+                <input type="time" id="hora-inicio" required>
+            </div>
+            <button class="btn-primary" onclick="iniciarTurno()">Iniciar Trabalho</button>
+        </div>
+
+        <div id="tela-vendas" class="hidden">
+            <h3>Registro de Vendas</h3>
+            
+            <div class="contador-container">
+                <div class="card-contador">
+                    <h4>Vendas Balcão</h4>
+                    <div class="numero-vendas" id="qtd-balcao">0</div>
+                    <button class="btn-add" onclick="vender('balcao')">+1 Unidade</button>
+                </div>
+                <div class="card-contador">
+                    <h4>Vendas Combo</h4>
+                    <div class="numero-vendas" id="qtd-combo">0</div>
+                    <button class="btn-add" onclick="vender('combo')">+1 Unidade</button>
+                </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0;">
+
+            <div id="relatorio-print">
+                <h3 style="margin-bottom: 15px; color: #000;">Relatório de Fechamento</h3>
+                <div class="info-relatorio">
+                    <p><strong>Funcionário:</strong> <span id="rep-nome"></span></p>
+                    <p><strong>Turno:</strong> <span id="rep-turno"></span></p>
+                    <p><strong>Horário de Entrada:</strong> <span id="rep-entrada"></span></p>
+                    <p><strong>Horário de Saída:</strong> <span id="rep-saida"></span></p>
+                </div>
+
+                <table class="tabela-vendas">
+                    <thead>
+                        <tr>
+                            <th>Tipo de Venda</th>
+                            <th style="text-align: center;">Unidades Vendidas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Balcão</td>
+                            <td id="rep-qtd-balcao" style="text-align: center; font-weight: bold;">0</td>
+                        </tr>
+                        <tr>
+                            <td>Combo</td>
+                            <td id="rep-qtd-combo" style="text-align: center; font-weight: bold;">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <button class="btn-success" onclick="salvarComoPNG()">Salvar Relatório em PNG</button>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis de Controle de Dados
+        let dadosTurno = {
+            funcionario: "",
+            turno: "",
+            horaEntrada: "",
+            vendasBalcao: 0,
+            vendasCombo: 0
+        };
+
+        // Define o horário atual automaticamente no campo de entrada ao carregar a página
+        window.onload = function() {
+            const agora = new Date();
+            const horas = String(agora.getHours()).padStart(2, '0');
+            const minutos = String(agora.getMinutes()).padStart(2, '0');
+            document.getElementById('hora-inicio').value = `${horas}:${minutos}`;
+        };
+
+        // Função para transicionar da tela de login para o painel
+        function iniciarTurno() {
+            const nomeInput = document.getElementById('nome').value.trim();
+            const horaInput = document.getElementById('hora-inicio').value;
+            const turnoInput = document.getElementById('turno').value;
+
+            if (nomeInput === "" || horaInput === "") {
+                alert("Por favor, preencha o seu nome e o horário de entrada.");
+                return;
+            }
+
+            // Armazena os dados digitados
+            dadosTurno.funcionario = nomeInput;
+            dadosTurno.turno = turnoInput;
+            dadosTurno.horaEntrada = horaInput;
+
+            // Alimenta o cabeçalho do relatório em tempo real
+            document.getElementById('rep-nome').innerText = dadosTurno.funcionario;
+            document.getElementById('rep-turno').innerText = dadosTurno.turno;
+            document.getElementById('rep-entrada').innerText = dadosTurno.horaEntrada;
+            atualizarHorarioSaida();
+
+            // Alterna as telas
+            document.getElementById('tela-login').classList.add('hidden');
+            document.getElementById('tela-vendas').classList.remove('hidden');
+        }
+
+        // Função para computar as vendas por unidade
+        function vender(tipo) {
+            if (tipo === 'balcao') {
+                dadosTurno.vendasBalcao++;
+                document.getElementById('qtd-balcao').innerText = dadosTurno.vendasBalcao;
+                document.getElementById('rep-qtd-balcao').innerText = dadosTurno.vendasBalcao;
+            } else if (tipo === 'combo') {
+                dadosTurno.vendasCombo++;
+                document.getElementById('qtd-combo').innerText = dadosTurno.vendasCombo;
+                document.getElementById('rep-qtd-combo').innerText = dadosTurno.vendasCombo;
+            }
+            // Atualiza a hora da última ação como hora de saída
+            atualizarHorarioSaida();
+        }
+
+        // Atualiza dinamicamente o horário de fechamento com base no relógio do sistema
+        function atualizarHorarioSaida() {
+            const agora = new Date();
+            const horas = String(agora.getHours()).padStart(2, '0');
+            const minutos = String(agora.getMinutes()).padStart(2, '0');
+            document.getElementById('rep-saida').innerText = `${horas}:${minutos}`;
+        }
+
+        // Transforma a div em imagem PNG usando html2canvas e faz o download
+        function salvarComoPNG() {
+            // Recalcula o horário de saída exato do clique do salvamento
+            atualizarHorarioSaida();
+
+            const alvo = document.getElementById('relatorio-print');
+            
+            // Força um fundo branco na imagem gerada para evitar transparência indesejada
+            html2canvas(alvo, { backgroundColor: '#ffffff', scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                // Nome do arquivo customizado conforme solicitado: Nome_Turno_Relatorio.png
+                const nomeArquivo = `Relatorio_${dadosTurno.funcionario.replace(/ /g, "_")}_${dadosTurno.turno}.png`;
+                
+                link.download = nomeArquivo;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+    </script>
+</body>
+</html>
